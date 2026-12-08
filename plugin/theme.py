@@ -4,17 +4,17 @@ Everything visual lives here so the rest of the plugin only has to ask for
 "light", "dark" or "system" and an accent name.
 """
 
-from qt.core import QApplication, QColor, QFont, QFontDatabase, QPalette, Qt, QTimer
+from qt.core import QColor, QFont, QFontDatabase, QPalette, Qt, QTimer
 
 LIGHT = {
     'bg': '#F7F6F3', 'surface': '#FFFFFF', 'sidebar': '#F0EEE9', 'field': '#FFFFFF',
     'border': '#E2DFD8', 'text': '#1C1B19', 'muted': '#5C5852', 'hover': '#EFEDE8',
-    'on_accent': '#FFFFFF', 'link': '#2D3FB8',
+    'on_accent': '#FFFFFF', 'link': '#2D3FB8', 'star': '#B7791F',
 }
 DARK = {
     'bg': '#131416', 'surface': '#1B1C20', 'sidebar': '#17181B', 'field': '#24262B',
     'border': '#2D2F35', 'text': '#ECEBE8', 'muted': '#A6A49F', 'hover': '#2A2C32',
-    'on_accent': '#10132B', 'link': '#B4BDFF',
+    'on_accent': '#10132B', 'link': '#B4BDFF', 'star': '#F2B94B',
 }
 # name: (accent on light, accent on dark, soft fill on light, soft fill on dark)
 ACCENTS = {
@@ -90,8 +90,8 @@ QToolBar::separator {{ background: {t['border']}; width: 1px; margin: 8px 6px; }
 QToolBar QToolButton {{ background: transparent; color: {t['text']}; border: none; border-radius: 10px; padding: {v}px {h}px; }}
 QToolBar QToolButton:hover {{ background: {t['hover']}; }}
 QToolBar QToolButton:pressed, QToolBar QToolButton:checked {{ background: {t['accent_soft']}; }}
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateTimeEdit {{ background: {t['field']}; color: {t['text']}; border: 1px solid {t['border']}; border-radius: 8px; padding: {max(v - 3, 2)}px {h - 4}px; selection-background-color: {t['accent']}; selection-color: {t['on_accent']}; }}
-QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateTimeEdit:focus {{ border: 1px solid {t['accent']}; }}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateTimeEdit, QTextEdit, QPlainTextEdit {{ background: {t['field']}; color: {t['text']}; border: 1px solid {t['border']}; border-radius: 8px; padding: {max(v - 3, 2)}px {h - 4}px; selection-background-color: {t['accent']}; selection-color: {t['on_accent']}; }}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateTimeEdit:focus, QTextEdit:focus, QPlainTextEdit:focus {{ border: 1px solid {t['accent']}; }}
 QComboBox::drop-down {{ border: none; width: 22px; }}
 QAbstractItemView {{ border: none; gridline-color: {t['hover']}; selection-background-color: {t['accent_soft']}; selection-color: {t['text']}; outline: 0; }}
 QPushButton {{ background: {t['surface']}; color: {t['text']}; border: 1px solid {t['border']}; border-radius: 8px; padding: {max(v - 2, 3)}px {h + 2}px; }}
@@ -113,6 +113,16 @@ QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 0; }}
 QScrollBar::handle {{ background: {t['border']}; border-radius: 5px; min-height: 32px; min-width: 32px; margin: 2px; }}
 QScrollBar::handle:hover {{ background: {t['muted']}; }}
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; border: none; width: 0; height: 0; }}
+#calishelf_chips {{ background: {t['field']}; border: 1px solid {t['border']}; border-radius: 8px; padding: 3px; }}
+#calishelf_chips QLineEdit {{ border: none; background: transparent; padding: 3px 4px; }}
+#calishelf_chip {{ background: {t['hover']}; color: {t['text']}; border: none; border-radius: 12px; padding: 4px 10px; }}
+#calishelf_chip:hover {{ background: {t['border']}; }}
+#calishelf_genres {{ background: {t['surface']}; border: 1px solid {t['border']}; border-radius: 12px; padding: 8px; }}
+#calishelf_genres #calishelf_chip {{ background: {t['accent_soft']}; }}
+#calishelf_star {{ background: transparent; border: none; color: {t['star']}; font-size: 20px; padding: 0 1px; }}
+#calishelf_cover {{ background: {t['hover']}; border-radius: 8px; color: {t['muted']}; }}
+#calishelf_heading {{ font-size: 16px; }}
+#calishelf_hint {{ color: {t['muted']}; }}
 QHeaderView::section {{ background: {t['surface']}; color: {t['muted']}; border: none; border-bottom: 1px solid {t['border']}; padding: {v // 2 + 2}px {h - 4}px; }}
 '''.strip()
 

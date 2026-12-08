@@ -2,7 +2,7 @@
 
 A calibre plugin that gives the desktop app a modern look, with light and dark modes. Work in progress.
 
-## What works so far (0.1.0)
+## What works so far
 
 - Light, dark, or "match my computer" appearance
 - A **Light/Dark** toolbar button (click to switch, or use its menu)
@@ -12,7 +12,16 @@ A calibre plugin that gives the desktop app a modern look, with light and dark m
 - Uses the Inter font when it is installed
 - Turn it off any time in the settings to get calibre's normal look back
 
-Coming next: a redesigned toolbar and library layout, and a much easier book details editor with a genre and subgenre tree.
+### Book details editor (0.2.0)
+
+- **Edit book details…** in the Light/Dark button's menu, or press **Ctrl+Shift+E**
+- One roomy window: title, authors, series, published date, star rating, genres, tags and description
+- Genres live in their own **Genre** column, separate from tags. Tick them in a tree, or type a new one like `Horror › Folk horror`. The first time, CaliShelf offers to add the column and restarts calibre once
+- Select several books to step through them with Previous and Next, and save them all at once
+- Already keep genres as tags like `Fiction.Fantasy`? **Move genres out of tags…** (in the same menu, and offered the first time you open the editor) moves the groups you pick into the Genre column
+- **Add these genres and tags to all** copies the current book's genres and tags onto every selected book
+
+Coming next: the redesigned toolbar and library layout.
 
 ## Install
 
