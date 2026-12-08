@@ -11,7 +11,7 @@ class CaliShelfPlugin(InterfaceActionBase):
     description = 'A modern light and dark look for calibre, with a cleaner layout.'
     supported_platforms = ['windows', 'osx', 'linux']
     author = 'Liv Rivera'
-    version = (0, 1, 0)
+    version = (0, 2, 0)
     minimum_calibre_version = (7, 0, 0)
 
     actual_plugin = 'calibre_plugins.calishelf.ui:CaliShelfAction'
