@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -163,10 +162,13 @@ def test_cancel_with_changes_asks(editor, monkeypatch):
 
 
 # ---- the menu action ------------------------------------------------
-class FakeGui:
+from PyQt6.QtWidgets import QMainWindow
+
+
+class FakeGui(QMainWindow):
     def __init__(self, legacy, ids):
-        from PyQt6.QtWidgets import QMainWindow
-        self.window = QMainWindow()
+        super().__init__()
+        self.window = self
         self.current_db = legacy
         self.refreshed, self.recounted, self.restarted = [], [], []
         model = SimpleNamespace(refresh_ids=self.refreshed.extend)
@@ -216,3 +218,62 @@ def _init_without_parent(real_init):
     def init(self, gui, db, ids, field, parent=None):
         real_init(self, gui, db, ids, field, parent=gui.window)
     return init
+
+
+# ---- moving genres out of tags --------------------------------------
+def liv_like_books():
+    return {
+        1: {'tags': ('Fiction', 'Fiction.Literary and Contemporary', 'book club'), '#genre': ()},
+        2: {'tags': ('Nonfiction.Education.Mathematics', 're-read'), '#genre': ('Nonfiction',)},
+        3: {'tags': ('to-read',), '#genre': ()},
+    }
+
+
+def test_genre_groups_and_move():
+    from calibre_plugins.calishelf.genre_column import apply_genre_move, genre_groups, plan_genre_move
+    api = FakeNewApi(liv_like_books())
+    groups = genre_groups(api.all_field_names('tags'))
+    assert list(groups) == ['Fiction', 'Nonfiction']
+    assert groups['Fiction'] == ['Fiction', 'Fiction.Literary and Contemporary']
+    plan = plan_genre_move(api, ['Fiction'])
+    assert list(plan) == [1]
+    plan = plan_genre_move(api, list(groups))
+    assert sorted(apply_genre_move(api, plan)) == [1, 2]
+    assert api.books[1]['tags'] == ('book club',)
+    assert api.books[1]['#genre'] == ('Fiction', 'Fiction.Literary and Contemporary')
+    assert api.books[2]['#genre'] == ('Nonfiction', 'Nonfiction.Education.Mathematics')
+    assert api.books[3]['tags'] == ('to-read',)
+
+
+def test_move_dialog(app):
+    from calibre_plugins.calishelf.move_dialog import GenreMoveDialog
+    api = FakeNewApi(liv_like_books())
+    d = GenreMoveDialog(api)
+    assert d.list.count() == 2 and d.summary.text() == '2 books will change.'
+    d.list.item(1).setCheckState(Qt.CheckState.Unchecked)
+    assert d.summary.text() == '1 book will change.'
+    d.accept()
+    assert d.moved == [1] and api.books[2]['tags'][0] == 'Nonfiction.Education.Mathematics'
+
+
+def test_editor_offers_move_once(app, monkeypatch):
+    from calibre_plugins.calishelf import editor as editor_mod
+    from calibre_plugins.calishelf.config import prefs
+    from calibre_plugins.calishelf.move_dialog import GenreMoveDialog
+    prefs.clear()
+    books = sample_books()
+    books[1]['tags'] = ('Fiction.Gothic',)
+    legacy = FakeLegacyDb(FakeNewApi(books))
+    gui = FakeGui(legacy, [1])
+    asked = []
+    monkeypatch.setattr(QMessageBox, 'question', lambda *a, **k: asked.append(a[1]) or QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(GenreMoveDialog, 'exec', lambda self: (self.accept(), QDialog.DialogCode.Accepted)[1])
+    monkeypatch.setattr(editor_mod.DetailsEditor, 'exec', lambda self: QDialog.DialogCode.Rejected)
+    monkeypatch.setattr(editor_mod.DetailsEditor, '__init__', _init_without_parent(editor_mod.DetailsEditor.__init__))
+    action = make_action(gui)
+    action.edit_details()
+    assert asked == ['Move your genres?']
+    assert legacy.new_api.books[1]['tags'] == () and 'Fiction.Gothic' in legacy.new_api.books[1]['#genre']
+    action.edit_details()
+    assert asked == ['Move your genres?']
+    prefs.clear()

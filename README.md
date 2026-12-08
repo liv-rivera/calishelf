@@ -18,6 +18,7 @@ A calibre plugin that gives the desktop app a modern look, with light and dark m
 - One roomy window: title, authors, series, published date, star rating, genres, tags and description
 - Genres live in their own **Genre** column, separate from tags. Tick them in a tree, or type a new one like `Horror › Folk horror`. The first time, CaliShelf offers to add the column and restarts calibre once
 - Select several books to step through them with Previous and Next, and save them all at once
+- Already keep genres as tags like `Fiction.Fantasy`? **Move genres out of tags…** (in the same menu, and offered the first time you open the editor) moves the groups you pick into the Genre column
 - **Add these genres and tags to all** copies the current book's genres and tags onto every selected book
 
 Coming next: the redesigned toolbar and library layout.

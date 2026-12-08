@@ -13,6 +13,7 @@ prefs.defaults['accent'] = 'Indigo'
 prefs.defaults['density'] = 'comfortable'
 prefs.defaults['modern_style'] = True
 prefs.defaults['modern_font'] = True
+prefs.defaults['genre_move_offered'] = False
 
 MODE_LABELS = (('system', 'Match my computer'), ('light', 'Light'), ('dark', 'Dark'))
 

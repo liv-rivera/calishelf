@@ -62,3 +62,10 @@ def sample_books():
             'pubdate': datetime(101, 1, 1, tzinfo=timezone.utc), 'rating': None, 'tags': (),
             'comments': None, '#genre': ('Science fiction.Time travel',)},
     }
+
+
+def _all_book_ids(self):
+    return frozenset(self.books)
+
+
+FakeNewApi.all_book_ids = _all_book_ids

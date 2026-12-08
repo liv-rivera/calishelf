@@ -8,7 +8,7 @@ from calibre.gui2.actions import InterfaceAction
 
 from calibre_plugins.calishelf.config import MODE_LABELS, prefs
 from calibre_plugins.calishelf.genre_column import (
-    GENRE_FIELD, create_genre_column, ensure_hierarchy, genre_column_state)
+    GENRE_FIELD, create_genre_column, ensure_hierarchy, genre_column_state, genre_groups)
 from calibre_plugins.calishelf.theme import ThemeManager
 
 
@@ -58,6 +58,8 @@ class CaliShelfAction(InterfaceAction):
         self.create_menu_action(
             self.menu, 'calishelf-edit-details', 'Edit book details…', shortcut='Ctrl+Shift+E',
             description='Edit the selected books in the CaliShelf editor', triggered=self.edit_details)
+        self.create_menu_action(
+            self.menu, 'calishelf-move-genres', 'Move genres out of tags…', triggered=self.move_genres)
         self.menu.addSeparator()
         self.create_menu_action(
             self.menu, 'calishelf-settings', 'CaliShelf settings…', triggered=self.show_configuration)
@@ -118,8 +120,29 @@ class CaliShelfAction(InterfaceAction):
             genre_field = None
         else:
             ensure_hierarchy(db.new_api)
+            if not prefs['genre_move_offered'] and genre_groups(db.new_api.all_field_names('tags')):
+                prefs['genre_move_offered'] = True
+                answer = QMessageBox.question(
+                    self.gui, 'Move your genres?',
+                    'Some of your tags look like genres (for example Fiction › Fantasy). Move them into '
+                    'the Genre column now? You can choose which groups to move.')
+                if answer == QMessageBox.StandardButton.Yes:
+                    self.move_genres()
         from calibre_plugins.calishelf.editor import DetailsEditor
         dialog = DetailsEditor(self.gui, db.new_api, ids, genre_field)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.saved_ids:
             self.gui.library_view.model().refresh_ids(dialog.saved_ids)
+            self.gui.tags_view.recount()
+
+    def move_genres(self, *args):
+        db = self.gui.current_db
+        if genre_column_state(db) != 'ready':
+            QMessageBox.information(
+                self.gui, 'No Genre column yet',
+                'Open Edit book details (Ctrl+Shift+E) first, and CaliShelf will add the Genre column.')
+            return
+        from calibre_plugins.calishelf.move_dialog import GenreMoveDialog
+        dialog = GenreMoveDialog(db.new_api, self.gui)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.moved:
+            self.gui.library_view.model().refresh_ids(dialog.moved)
             self.gui.tags_view.recount()
